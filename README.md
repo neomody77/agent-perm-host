@@ -19,6 +19,25 @@ A minimal macOS permission host app (SwiftUI window + menu bar + CLI + MCP bridg
 - Verifies peer UID via `getpeereid` on every connection (only the current macOS user can connect).
 - Does **not** disable SIP or write to `TCC.db`.
 
+## Download (Prebuilt Release)
+
+Download the latest signed macOS archive from **[GitHub Releases](https://github.com/neomody77/agent-perm-host/releases/latest)**:
+
+1. Download the package matching your Mac and unzip `AgentPermHost.app` into `/Applications/`:
+   - `AgentPermHost-vX.Y.Z-macos-arm64.zip` — Apple Silicon (M1–M5+)
+   - `AgentPermHost-vX.Y.Z-macos-x86_64.zip` — Intel Mac
+   - `AgentPermHost-vX.Y.Z-macos-universal.zip` — Universal (`arm64` + `x86_64`)
+2. Remove the browser quarantine attribute (required on macOS 15+ for Developer ID-signed apps that are not yet Apple-notarized):
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/AgentPermHost.app
+   ```
+3. Link the CLI into your `PATH`:
+   ```bash
+   mkdir -p ~/.local/bin
+   ln -sf /Applications/AgentPermHost.app/Contents/MacOS/agent-host ~/.local/bin/agent-host
+   ```
+4. Launch `/Applications/AgentPermHost.app` and enable the permissions you need.
+
 ## Build & Install
 
 ```bash
