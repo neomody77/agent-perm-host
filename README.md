@@ -27,10 +27,7 @@ Download the latest signed macOS archive from **[GitHub Releases](https://github
    - `AgentPermHost-vX.Y.Z-macos-arm64.zip` — Apple Silicon (M1–M5+)
    - `AgentPermHost-vX.Y.Z-macos-x86_64.zip` — Intel Mac
    - `AgentPermHost-vX.Y.Z-macos-universal.zip` — Universal (`arm64` + `x86_64`)
-2. Remove the browser quarantine attribute (required on macOS 15+ for Developer ID-signed apps that are not yet Apple-notarized):
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/AgentPermHost.app
-   ```
+2. Release archives are **Developer ID-signed, Apple-notarized, and stapled** — no `xattr` workaround is needed.
 3. Link the CLI into your `PATH`:
    ```bash
    mkdir -p ~/.local/bin
@@ -59,6 +56,13 @@ SIGN_ID="Developer ID Application: Your Name (TEAMID)"
 BUNDLE_ID="com.example.agent-perm-host"
 REMOTE_TARGET="your-mac.example.com"
 SSH_CMD="ssh"
+
+# Optional Apple notarization for scripts/package_release.sh (pick one mode):
+# NOTARY_PROFILE="your-keychain-profile"
+# NOTARY_KEY="/path/to/AuthKey_XXXXXXXXXX.p8"
+# NOTARY_KEY_ID="XXXXXXXXXX"
+# NOTARY_ISSUER="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+# NOTARY_ISSUER_FILE="/path/to/issuer_id"
 ```
 
 Deploy an already-signed `dist/AgentPermHost.app` to another Apple Silicon Mac:
