@@ -1,0 +1,19 @@
+# Swift / macOS build artifacts
+.build/
+dist/
+.swiftpm/
+*.xcodeproj
+*.xcworkspace
+*.icns
+
+# Local environment & secrets
+.env
+.env.local
+*.p12
+*.pem
+*.mobileconfig
+*.sock
+*.log
+
+# OS metadata
+.DS_Store

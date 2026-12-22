@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>zh_CN</string>
+    <key>CFBundleDisplayName</key>
+    <string>AgentPermHost</string>
+    <key>CFBundleExecutable</key>
+    <string>AgentPermHost</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIdentifier</key>
+    <string>dev.agentpermhost.app</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>AgentPermHost</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.2.0</string>
+    <key>CFBundleVersion</key>
+    <string>4</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSSupportsAutomaticTermination</key>
+    <false/>
+    <key>NSSupportsSuddenTermination</key>
+    <false/>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>AgentPermHost 需要自动化权限，以便受信任的本地 AI Agent 代为控制常用应用。</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>AgentPermHost 需要本地网络权限，以便本地 AI Agent 访问局域网服务与设备。</string>
+    <key>NSCameraUsageDescription</key>
+    <string>AgentPermHost 允许本地 AI Agent 在授权后按需使用摄像头。</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>AgentPermHost 允许本地 AI Agent 在授权后按需使用麦克风。</string>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>AgentPermHost 需要访问桌面目录以协助本地 AI Agent。</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>AgentPermHost 需要访问文稿目录以协助本地 AI Agent。</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>AgentPermHost 需要访问下载目录以协助本地 AI Agent。</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>AgentPermHost 需要录屏权限，以便在必要时截取屏幕或识别窗口状态协助本地 AI Agent。</string>
+    <key>NSAppBundlesUsageDescription</key>
+    <string>AgentPermHost 需要 App 管理权限，以便受信任的本地 AI Agent 更新或部署 /Applications 下的应用。</string>
+    <key>NSSystemAdministrationUsageDescription</key>
+    <string>AgentPermHost 用于托管受信任的本地 AI Agent 所需的系统授权。</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_http._tcp</string>
+    </array>
+</dict>
+</plist>
