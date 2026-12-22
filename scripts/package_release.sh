@@ -86,20 +86,28 @@ sign_with_fallback() {
     fi
 }
 
+sign_dmg_with_fallback() {
+    local dmg_path="$1"
+    if [[ "$SIGN_ID" == "-" ]]; then
+        echo "    Skipping DMG signing (ad-hoc mode)."
+    elif codesign --force --timestamp --sign "$SIGN_ID" "$dmg_path" 2>/dev/null; then
+        echo "Signed DMG (timestamped): $dmg_path"
+    else
+        echo "Timestamp server unavailable; signing DMG without timestamp: $dmg_path"
+        codesign --force --timestamp=none --sign "$SIGN_ID" "$dmg_path"
+    fi
+}
+
 ARCHIVES=()
 
-notarize_and_staple() {
-    local app_bundle="$1"
-    local stage_dir="$2"
+notarize_and_staple_pair() {
+    local dmg_path="$1"
+    local app_bundle="$2"
     local label="$3"
-    local submit_zip="$stage_dir/notary-submit.zip"
 
-    echo "    [$label] Submitting to Apple Notary Service..."
-    ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$submit_zip"
-
+    echo "    [$label] Submitting DMG (and enclosed app) to Apple Notary Service..."
     local submit_json
-    submit_json="$(xcrun notarytool submit "$submit_zip" "${NOTARY_ARGS[@]}" --wait --output-format json)"
-    rm -f "$submit_zip"
+    submit_json="$(xcrun notarytool submit "$dmg_path" "${NOTARY_ARGS[@]}" --wait --output-format json)"
 
     local status
     local sub_id
@@ -115,7 +123,12 @@ notarize_and_staple() {
         exit 1
     fi
 
-    echo "    [$label] Stapling ticket to AgentPermHost.app..."
+    echo "    [$label] Stapling ticket to DMG..."
+    xcrun stapler staple "$dmg_path"
+    xcrun stapler validate "$dmg_path"
+    spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg_path" 2>&1
+
+    echo "    [$label] Stapling ticket to AgentPermHost.app (for ZIP)..."
     xcrun stapler staple "$app_bundle"
     xcrun stapler validate "$app_bundle"
     spctl --assess --type execute --verbose=4 "$app_bundle" 2>&1
@@ -125,11 +138,14 @@ package_variant() {
     local label="$1"
     local stage_dir="$RELEASE_DIR/stage-$label"
     local app_bundle="$stage_dir/AgentPermHost.app"
-    local archive_name="AgentPermHost-v${VERSION}-macos-${label}.zip"
-    local archive_path="$RELEASE_DIR/$archive_name"
+    local dmg_root="$stage_dir/dmg-root"
+    local dmg_name="AgentPermHost-v${VERSION}-macos-${label}.dmg"
+    local dmg_path="$RELEASE_DIR/$dmg_name"
+    local zip_name="AgentPermHost-v${VERSION}-macos-${label}.zip"
+    local zip_path="$RELEASE_DIR/$zip_name"
 
     echo ""
-    echo "==> Packaging variant: $label ($archive_name)"
+    echo "==> Packaging variant: $label ($dmg_name + $zip_name)"
     rm -rf "$stage_dir"
     mkdir -p "$app_bundle/Contents/MacOS" "$app_bundle/Contents/Resources"
 
@@ -155,15 +171,26 @@ package_variant() {
     codesign --verify --deep --strict --verbose=2 "$app_bundle"
     codesign --display --verbose=2 -r - "$app_bundle" 2>&1
 
-    if [[ "$NOTARY_ENABLED" == "1" ]]; then
-        notarize_and_staple "$app_bundle" "$stage_dir" "$label"
+    echo "    [$label] Creating DMG with /Applications drag link..."
+    mkdir -p "$dmg_root"
+    ditto "$app_bundle" "$dmg_root/AgentPermHost.app"
+    ln -s /Applications "$dmg_root/Applications"
+    hdiutil create -volname "AgentPermHost" -srcfolder "$dmg_root" -ov -format UDZO "$dmg_path"
+    sign_dmg_with_fallback "$dmg_path"
+    if [[ "$SIGN_ID" != "-" ]]; then
+        codesign --verify --verbose=2 "$dmg_path"
     fi
 
-    ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$archive_path"
+    if [[ "$NOTARY_ENABLED" == "1" ]]; then
+        notarize_and_staple_pair "$dmg_path" "$app_bundle" "$label"
+    fi
+
+    echo "    [$label] Packaging ZIP via ditto..."
+    ditto -c -k --sequesterRsrc --keepParent "$app_bundle" "$zip_path"
 
     local tmp_verify
     tmp_verify="$(mktemp -d)"
-    ditto -x -k "$archive_path" "$tmp_verify"
+    ditto -x -k "$zip_path" "$tmp_verify"
     codesign --verify --deep --strict --verbose=2 "$tmp_verify/AgentPermHost.app"
     if [[ "$NOTARY_ENABLED" == "1" ]]; then
         xcrun stapler validate "$tmp_verify/AgentPermHost.app"
@@ -172,7 +199,7 @@ package_variant() {
     lipo -info "$tmp_verify/AgentPermHost.app/Contents/MacOS/AgentPermHost" "$tmp_verify/AgentPermHost.app/Contents/MacOS/agent-host"
     rm -rf "$tmp_verify" "$stage_dir"
 
-    ARCHIVES+=("$archive_name")
+    ARCHIVES+=("$dmg_name" "$zip_name")
 }
 
 package_variant "arm64"

@@ -23,10 +23,10 @@ A minimal macOS permission host app (SwiftUI window + menu bar + CLI + MCP bridg
 
 Download the latest signed macOS archive from **[GitHub Releases](https://github.com/neomody77/agent-perm-host/releases/latest)**:
 
-1. Download the package matching your Mac and unzip `AgentPermHost.app` into `/Applications/`:
-   - `AgentPermHost-vX.Y.Z-macos-arm64.zip` — Apple Silicon (M1–M5+)
-   - `AgentPermHost-vX.Y.Z-macos-x86_64.zip` — Intel Mac
-   - `AgentPermHost-vX.Y.Z-macos-universal.zip` — Universal (`arm64` + `x86_64`)
+1. Download the package matching your Mac — **`.dmg`** (recommended for desktop: open and drag `AgentPermHost.app` into `Applications`) or **`.zip`** (for CLI / SSH / scripted installs):
+   - `AgentPermHost-vX.Y.Z-macos-arm64.{dmg,zip}` — Apple Silicon (M1–M5+)
+   - `AgentPermHost-vX.Y.Z-macos-x86_64.{dmg,zip}` — Intel Mac
+   - `AgentPermHost-vX.Y.Z-macos-universal.{dmg,zip}` — Universal (`arm64` + `x86_64`)
 2. Release archives are **Developer ID-signed, Apple-notarized, and stapled** — no `xattr` workaround is needed.
 3. Link the CLI into your `PATH`:
    ```bash
