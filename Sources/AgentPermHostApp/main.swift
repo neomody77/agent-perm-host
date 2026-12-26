@@ -9,6 +9,8 @@ import SharedProtocol
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var window: NSWindow?
     private var statusItem: NSStatusItem?
+    private var statusMenuItem: NSMenuItem?
+    private var lastStatusSignature: String = ""
     private var permissionManager: PermissionManager!
     private var serverState: HostServerState!
     private var hostServer: HostServer!
@@ -80,9 +82,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        updateStatusIcon(item: item)
 
         let menu = NSMenu()
+        let statusHeader = NSMenuItem(title: "状态：检测中...", action: nil, keyEquivalent: "")
+        statusHeader.isEnabled = false
+        menu.addItem(statusHeader)
+        self.statusMenuItem = statusHeader
+        menu.addItem(NSMenuItem.separator())
+
         let openItem = NSMenuItem(title: "打开控制面板", action: #selector(menuOpenWindow), keyEquivalent: "o")
         openItem.target = self
         menu.addItem(openItem)
@@ -103,6 +110,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         item.menu = menu
         self.statusItem = item
+        updateStatusIcon(item: item)
     }
 
     private func bindStatusUpdates() {
@@ -116,16 +124,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func updateStatusIcon(item: NSStatusItem) {
+        let granted = permissionManager.coreGrantedCount
+        let total = permissionManager.coreTotalCount
         let ready = permissionManager.allCoreGranted
+        let sig = "\(ready)-\(granted)-\(total)"
+        guard sig != lastStatusSignature else { return }
+        lastStatusSignature = sig
+
         let symbolName = ready ? "checkmark.shield.fill" : "exclamationmark.shield"
         if let button = item.button {
             let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: "AgentPermHost")
             img?.isTemplate = true
             button.image = img
-            button.toolTip = ready
-                ? "AgentPermHost：核心权限已就绪 (\(permissionManager.coreGrantedCount)/\(permissionManager.coreTotalCount))"
-                : "AgentPermHost：尚有核心权限待开启 (\(permissionManager.coreGrantedCount)/\(permissionManager.coreTotalCount))"
+            button.toolTip = nil
         }
+        statusMenuItem?.title = ready
+            ? "状态：核心权限已就绪 (\(granted)/\(total))"
+            : "状态：尚有核心权限待开启 (\(granted)/\(total))"
     }
 
     @objc private func menuOpenWindow() {
